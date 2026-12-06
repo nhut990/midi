@@ -128,20 +128,6 @@
   .trk button.mini { background: rgba(255,255,255,.85); color: #1b1b22; border: 1px solid hsl(var(--h) 55% 58%); }
   .trk button.mini:hover:not(:disabled) { background: #fff; }
 
-  /* Gọn: tên + âm lượng cùng một hàng, sóng mỏng, nhạc cụ một hàng */
-  .tracks { gap: 6px; }
-  .trk { padding: 7px 10px; }
-  .trk-top { gap: 6px; }
-  .trk .trk-name { flex: none; }
-  .trk .trk-sub { flex: 1; min-width: 0; margin-left: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .trk .trk-top input[type=range] { flex: none; width: 104px; height: 24px; margin: 0; }
-  .trk .pct { width: 32px; }
-  .trk canvas { height: 30px; margin-top: 4px; }
-  .trk-ins { margin-top: 5px; gap: 6px; }
-  .trk-ins .trk-hint { margin-top: 0; flex: none; font-size: 11px; line-height: 1.15; max-width: 54px; }
-  .trk-ins select { padding: 6px 28px 6px 10px; min-height: 34px; }
-  .trk button.mini { height: 34px; }
-
   .tone { display: flex; align-items: center; gap: 10px; margin-top: 14px; color: var(--muted); font-size: 12px; }
   .tone .lbl { flex: 1; }
   .tone .val { min-width: 44px; text-align: center; color: var(--text); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -453,18 +439,18 @@
     const el = document.createElement("div");
     el.className = "trk";
     el.innerHTML =
-      '<div class="trk-top"><span class="trk-name"></span><span class="trk-sub"></span>' +
-        '<input type="range" min="0" max="100" value="100" aria-label="Âm lượng kênh"><span class="pct">100%</span></div>' +
+      '<div class="trk-top"><span class="trk-name"></span><span class="trk-sub"></span></div>' +
       '<canvas></canvas>' +
+      '<div class="trk-bot"><input type="range" min="0" max="100" value="100"><span class="pct">100%</span></div>' +
       (isDrum
-        ? ''
-        : '<div class="trk-ins"><span class="trk-hint">Đổi nhạc cụ</span><select aria-label="Nhạc cụ"></select><button type="button" class="mini" disabled>Gốc</button></div>');
+        ? '<div class="trk-drum">Kênh trống — không đổi nhạc cụ</div>'
+        : '<div class="trk-hint">Chạm để đổi nhạc cụ</div><div class="trk-ins"><select aria-label="Nhạc cụ"></select><button type="button" class="mini" disabled>Gốc</button></div>');
     el.querySelector(".trk-name").textContent = title;
     el.querySelector(".trk-sub").textContent = sub;
     const row = {
       ch, el, isDrum,
       canvas: el.querySelector("canvas"),
-      slider: el.querySelector(".trk-top input"),
+      slider: el.querySelector(".trk-bot input"),
       pctEl: el.querySelector(".pct"),
       sel: el.querySelector("select"),
       hint: el.querySelector(".trk-hint"),
@@ -489,14 +475,14 @@
       row.sel.addEventListener("change", () => {
         row.locked = true;                       // đặt trước để sự kiện trả về không ghi đè
         row.sel.classList.add("custom");
-        row.hint.textContent = "Đã đổi";
+        row.hint.textContent = "Đã đổi · bấm Gốc để trả lại";
         row.resetBtn.disabled = false;
         setInstrument(ch, Number(row.sel.value));
       });
       row.resetBtn.addEventListener("click", () => {
         row.locked = false;
         row.sel.classList.remove("custom");
-        row.hint.textContent = "Đổi nhạc cụ";
+        row.hint.textContent = "Chạm để đổi nhạc cụ";
         row.resetBtn.disabled = true;
         if (row.songProgram >= 0) row.sel.value = String(row.songProgram);
         releaseInstrument(ch, row.songProgram);
