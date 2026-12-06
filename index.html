@@ -95,12 +95,45 @@
   .trk canvas { display: block; width: 100%; height: 56px; margin-top: 8px; border-radius: 8px;
     background: radial-gradient(ellipse at 50% 50%, rgba(255,255,255,.06), rgba(255,255,255,.015) 70%); }
 
+  /* Chọn nhạc cụ cho từng track */
+  .trk-ins { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .trk-ins select {
+    flex: 1; min-width: 0; padding: 7px 8px; font-size: 13px;
+    color: var(--text); background: #26262c;
+    border: 1px solid var(--line); border-radius: 8px;
+  }
+  .trk-ins select.custom { border-color: var(--accent); color: var(--accent-2); }
+  button.mini { width: auto; height: 30px; padding: 0 12px; border-radius: 15px; font-size: 11px; flex: none; }
+  .trk-drum { margin-top: 8px; font-size: 12px; color: var(--muted); }
+
+  /* Mỗi kênh một khung màu sáng riêng (màu lấy từ biến --h do code đặt) */
+  .trk {
+    --h: 260;
+    background: hsl(var(--h) 90% 89%);
+    border: 1px solid hsl(var(--h) 60% 68%);
+    color: #1b1b22;
+  }
+  .trk .trk-sub, .trk .pct, .trk .trk-drum { color: rgba(20,20,30,.62); }
+  .trk canvas { background: rgba(255,255,255,.7); }
+  .trk input[type=range] { accent-color: hsl(var(--h) 75% 42%); }
+  .trk-hint { margin-top: 8px; font-size: 11px; color: rgba(20,20,30,.5); }
+  .trk-ins { margin-top: 3px; }
+  .trk-ins select {
+    appearance: none; -webkit-appearance: none;
+    padding: 8px 30px 8px 10px; font-weight: 600;
+    color: #1b1b22; border: 1px solid hsl(var(--h) 55% 58%);
+    background: #fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23555' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 10px center / 12px;
+  }
+  .trk-ins select.custom { color: hsl(var(--h) 75% 28%); border-color: hsl(var(--h) 75% 40%); }
+  .trk button.mini { background: rgba(255,255,255,.85); color: #1b1b22; border: 1px solid hsl(var(--h) 55% 58%); }
+  .trk button.mini:hover:not(:disabled) { background: #fff; }
+
   .tone { display: flex; align-items: center; gap: 10px; margin-top: 14px; color: var(--muted); font-size: 12px; }
   .tone .lbl { flex: 1; }
   .tone .val { min-width: 44px; text-align: center; color: var(--text); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
   button.sm { width: 36px; height: 36px; font-size: 20px; line-height: 1; }
   button.reset { width: auto; height: 36px; padding: 0 12px; border-radius: 18px; font-size: 12px; }
-  .trk input { flex: 1; min-width: 0; accent-color: var(--accent); }
+  .trk input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); }
   .trk .pct { width: 36px; text-align: right; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; flex: none; }
 
   .list-head { display: flex; justify-content: space-between; margin: 20px 0 6px; font-size: 12px; color: var(--muted); }
@@ -169,7 +202,7 @@
     <button type="button" class="reset" id="toneReset" title="Về tone gốc">Gốc</button>
   </div>
 
-  <div class="list-head hidden" id="tracksHead"><span>Các track có âm thanh</span><span id="tracksCount"></span></div>
+  <div class="list-head hidden" id="tracksHead"><span>Các kênh có âm thanh</span><span id="tracksCount"></span></div>
   <div class="tracks" id="tracks"></div>
 
   <div class="list-head hidden" id="listHead"><span>Danh sách phát (lặp lại tất cả)</span><span id="count"></span></div>
@@ -327,6 +360,64 @@
     if (pct < 100) synth.lockController(ch, 11, true);
   }
 
+  // ---------------------------------------------------------------
+  // Đổi nhạc cụ cho từng track (theo bảng GM 128 nhạc cụ).
+  // Khoá preset (lockController với số -1) để các lệnh đổi nhạc cụ có sẵn trong bài
+  // không ghi đè lựa chọn của bạn; nút "Gốc" mở khoá và trả về nhạc cụ của bài.
+  // Kênh trống không có danh sách chọn.
+  // ---------------------------------------------------------------
+  const GM_FAMILIES = [
+    "Piano", "Gõ âm cao (chromatic)", "Organ", "Guitar", "Bass", "Dây (solo)", "Dây (hợp xướng)", "Kèn đồng",
+    "Kèn lưỡi gà", "Sáo / ống", "Synth Lead", "Synth Pad", "Synth FX", "Dân tộc", "Gõ", "Hiệu ứng"
+  ];
+  const GM_NAMES = [
+    "Acoustic Grand Piano", "Bright Acoustic Piano", "Electric Grand Piano", "Honky-tonk Piano", "Electric Piano 1", "Electric Piano 2", "Harpsichord", "Clavinet",
+    "Celesta", "Glockenspiel", "Music Box", "Vibraphone", "Marimba", "Xylophone", "Tubular Bells", "Dulcimer",
+    "Drawbar Organ", "Percussive Organ", "Rock Organ", "Church Organ", "Reed Organ", "Accordion", "Harmonica", "Tango Accordion",
+    "Nylon Guitar", "Steel Guitar", "Jazz Guitar", "Clean Guitar", "Muted Guitar", "Overdriven Guitar", "Distortion Guitar", "Guitar Harmonics",
+    "Acoustic Bass", "Fingered Bass", "Picked Bass", "Fretless Bass", "Slap Bass 1", "Slap Bass 2", "Synth Bass 1", "Synth Bass 2",
+    "Violin", "Viola", "Cello", "Contrabass", "Tremolo Strings", "Pizzicato Strings", "Orchestral Harp", "Timpani",
+    "String Ensemble 1", "String Ensemble 2", "Synth Strings 1", "Synth Strings 2", "Choir Aahs", "Voice Oohs", "Synth Voice", "Orchestra Hit",
+    "Trumpet", "Trombone", "Tuba", "Muted Trumpet", "French Horn", "Brass Section", "Synth Brass 1", "Synth Brass 2",
+    "Soprano Sax", "Alto Sax", "Tenor Sax", "Baritone Sax", "Oboe", "English Horn", "Bassoon", "Clarinet",
+    "Piccolo", "Flute", "Recorder", "Pan Flute", "Blown Bottle", "Shakuhachi", "Whistle", "Ocarina",
+    "Square Lead", "Sawtooth Lead", "Calliope Lead", "Chiff Lead", "Charang Lead", "Voice Lead", "Fifths Lead", "Bass + Lead",
+    "New Age Pad", "Warm Pad", "Polysynth Pad", "Choir Pad", "Bowed Pad", "Metallic Pad", "Halo Pad", "Sweep Pad",
+    "Rain FX", "Soundtrack FX", "Crystal FX", "Atmosphere FX", "Brightness FX", "Goblins FX", "Echoes FX", "Sci-Fi FX",
+    "Sitar", "Banjo", "Shamisen", "Koto", "Kalimba", "Bagpipe", "Fiddle", "Shanai",
+    "Tinkle Bell", "Agogo", "Steel Drums", "Woodblock", "Taiko Drum", "Melodic Tom", "Synth Drum", "Reverse Cymbal",
+    "Guitar Fret Noise", "Breath Noise", "Seashore", "Bird Tweet", "Telephone Ring", "Helicopter", "Applause", "Gunshot"
+  ];
+
+  function fillInstrumentSelect(sel) {
+    GM_FAMILIES.forEach((fam, f) => {
+      const g = document.createElement("optgroup");
+      g.label = fam;
+      for (let i = 0; i < 8; i++) {
+        const p = f * 8 + i;
+        const o = document.createElement("option");
+        o.value = String(p);
+        o.textContent = (p + 1) + ". " + GM_NAMES[p];
+        g.appendChild(o);
+      }
+      sel.appendChild(g);
+    });
+  }
+
+  // Đặt nhạc cụ: mở khoá → đổi → khoá lại (các lệnh được gửi theo đúng thứ tự)
+  function setInstrument(ch, program) {
+    if (!synth) return;
+    synth.lockController(ch, -1, false);
+    synth.programChange(ch, program);
+    synth.lockController(ch, -1, true);
+  }
+  // Trả về nhạc cụ của bài
+  function releaseInstrument(ch, songProgram) {
+    if (!synth) return;
+    synth.lockController(ch, -1, false);
+    if (songProgram >= 0) synth.programChange(ch, songProgram);
+  }
+
   // Nâng / hạ tone (transpose) cho cả bài, từng nửa cung; kênh trống không bị đổi
   let tone = 0;
   const toneVal = $("toneVal");
@@ -344,31 +435,59 @@
   $("toneDown").addEventListener("click", () => setTone(tone - 1));
   $("toneReset").addEventListener("click", () => setTone(0));
 
-  function addRow(ch, title, sub) {
+  function addRow(ch, title, sub, isDrum) {
     const el = document.createElement("div");
     el.className = "trk";
     el.innerHTML =
       '<div class="trk-top"><span class="trk-name"></span><span class="trk-sub"></span></div>' +
       '<canvas></canvas>' +
-      '<div class="trk-bot"><input type="range" min="0" max="100" value="100"><span class="pct">100%</span></div>';
+      '<div class="trk-bot"><input type="range" min="0" max="100" value="100"><span class="pct">100%</span></div>' +
+      (isDrum
+        ? '<div class="trk-drum">Kênh trống — không đổi nhạc cụ</div>'
+        : '<div class="trk-hint">Chạm để đổi nhạc cụ</div><div class="trk-ins"><select aria-label="Nhạc cụ"></select><button type="button" class="mini" disabled>Gốc</button></div>');
     el.querySelector(".trk-name").textContent = title;
     el.querySelector(".trk-sub").textContent = sub;
     const row = {
-      ch, el,
+      ch, el, isDrum,
       canvas: el.querySelector("canvas"),
-      slider: el.querySelector("input"),
+      slider: el.querySelector(".trk-bot input"),
       pctEl: el.querySelector(".pct"),
+      sel: el.querySelector("select"),
+      hint: el.querySelector(".trk-hint"),
+      resetBtn: el.querySelector("button.mini"),
+      locked: false,        // đang dùng nhạc cụ do người dùng chọn
+      songProgram: -1,      // nhạc cụ hiện tại mà chính bài nhạc đặt
       pct: 100, level: 0, pitch: 60, phase: 0, dpr: 1,
-      hue: (ch * 47 + 255) % 360,              // mỗi track một màu riêng
+      hue: Math.round((rows.length * 137.5 + 20) % 360),   // mỗi kênh một màu sáng riêng (các kênh liền kề khác hẳn nhau)
       hist: new Array(HIST).fill(0),
       active: new Set()
     };
     row.g = row.canvas.getContext("2d");
+    el.style.setProperty("--h", row.hue);
     row.slider.addEventListener("input", () => {
       row.pct = Number(row.slider.value);
       row.pctEl.textContent = row.pct + "%";
       setTrackVolume(ch, row.pct);
     });
+    if (row.sel) {
+      fillInstrumentSelect(row.sel);
+      row.sel.value = "0";
+      row.sel.addEventListener("change", () => {
+        row.locked = true;                       // đặt trước để sự kiện trả về không ghi đè
+        row.sel.classList.add("custom");
+        row.hint.textContent = "Đã đổi · bấm Gốc để trả lại";
+        row.resetBtn.disabled = false;
+        setInstrument(ch, Number(row.sel.value));
+      });
+      row.resetBtn.addEventListener("click", () => {
+        row.locked = false;
+        row.sel.classList.remove("custom");
+        row.hint.textContent = "Chạm để đổi nhạc cụ";
+        row.resetBtn.disabled = true;
+        if (row.songProgram >= 0) row.sel.value = String(row.songProgram);
+        releaseInstrument(ch, row.songProgram);
+      });
+    }
     rows.push(row);
     rowByCh.set(ch, row);
     tracksEl.appendChild(el);
@@ -376,8 +495,11 @@
   }
 
   function buildTracks(midiData) {
-    // trả lại âm lượng gốc cho các track của bài trước
-    for (const r of rows) { try { synth.lockController(r.ch, 11, false); } catch {} }
+    // trả lại âm lượng gốc và nhạc cụ gốc cho các track của bài trước
+    for (const r of rows) {
+      try { synth.lockController(r.ch, 11, false); } catch {}
+      try { synth.lockController(r.ch, -1, false); } catch {}
+    }
     rows = [];
     rowByCh.clear();
     tracksEl.innerHTML = "";
@@ -390,15 +512,15 @@
       // cùng cách thư viện đánh số kênh khi bài dùng nhiều cổng MIDI (port)
       if (!any) { any = true; nextOff = 16; offsets[t.port] = 0; }
       else if (offsets[t.port] === undefined) { offsets[t.port] = nextOff; nextOff += 16; }
-      const base = (t.name || "").trim() || `Track ${i + 1}`;
+      const real = (t.name || "").trim();   // tên track thật trong file (nếu có)
       for (const c of [...t.channels].sort((a, b) => a - b)) {
         const ch = offsets[t.port] + c;
         if (rowByCh.has(ch)) continue;
-        addRow(ch, base, `Kênh ${c + 1}` + (c === 9 ? " · trống" : ""));
+        addRow(ch, `Kênh ${ch + 1}`, [c === 9 ? "Trống" : "", real].filter(Boolean).join(" · "), c === 9);
       }
     });
     tracksHead.classList.toggle("hidden", rows.length === 0);
-    tracksCount.textContent = rows.length + " track";
+    tracksCount.textContent = rows.length + " kênh";
   }
 
   function hookTrackEvents() {
@@ -416,6 +538,15 @@
     synth.eventHandler.addEvent("stopAll", "trk", (d) => {
       const r = rowByCh.get(d.channel);
       if (r) r.active.clear();
+    });
+    // Khi bài tự đổi nhạc cụ (và track chưa bị khoá), cập nhật ô chọn cho đúng
+    synth.eventHandler.addEvent("programChange", "trk", (d) => {
+      const r = rowByCh.get(d.channel);
+      if (!r || !r.sel || r.locked) return;
+      if (Number.isInteger(d.program) && d.program >= 0 && d.program < 128) {
+        r.songProgram = d.program;
+        r.sel.value = String(d.program);
+      }
     });
   }
 
@@ -451,7 +582,7 @@
 
     // đường giữa
     g.lineWidth = r.dpr;
-    g.strokeStyle = "rgba(255,255,255,.10)";
+    g.strokeStyle = "rgba(0,0,0,.18)";
     g.beginPath(); g.moveTo(0, mid); g.lineTo(W, mid); g.stroke();
 
     const top = [];
@@ -463,8 +594,8 @@
 
     // vùng tô giữa sóng và đường giữa
     const fill = g.createLinearGradient(0, 0, W, 0);
-    fill.addColorStop(0, `hsla(${hue},85%,60%,0)`);
-    fill.addColorStop(1, `hsla(${hue},85%,60%,${live ? 0.30 : 0.08})`);
+    fill.addColorStop(0, `hsla(${hue},80%,48%,0)`);
+    fill.addColorStop(1, `hsla(${hue},80%,48%,${live ? 0.35 : 0.12})`);
     g.beginPath();
     smoothPath(g, top);
     g.lineTo(W, mid); g.lineTo(0, mid); g.closePath();
@@ -473,11 +604,11 @@
 
     // đường sóng chính, có phát sáng khi đang có âm thanh
     const stroke = g.createLinearGradient(0, 0, W, 0);
-    stroke.addColorStop(0, `hsla(${hue},90%,65%,0)`);
-    stroke.addColorStop(0.5, `hsla(${hue},90%,68%,${live ? 0.7 : 0.25})`);
-    stroke.addColorStop(1, `hsla(${hue},95%,72%,${live ? 1 : 0.4})`);
+    stroke.addColorStop(0, `hsla(${hue},85%,42%,0)`);
+    stroke.addColorStop(0.5, `hsla(${hue},85%,42%,${live ? 0.75 : 0.3})`);
+    stroke.addColorStop(1, `hsla(${hue},90%,38%,${live ? 1 : 0.45})`);
     g.save();
-    if (live) { g.shadowColor = `hsla(${hue},95%,62%,.9)`; g.shadowBlur = 10 * r.dpr; }
+    if (live) { g.shadowColor = `hsla(${hue},90%,50%,.5)`; g.shadowBlur = 6 * r.dpr; }
     g.lineWidth = 2 * r.dpr;
     g.lineJoin = g.lineCap = "round";
     g.strokeStyle = stroke;
@@ -490,7 +621,7 @@
     const head = top[top.length - 4];
     g.beginPath();
     g.arc(head[0], head[1], (2 + 3 * Math.min(1, r.level * 1.5)) * r.dpr, 0, Math.PI * 2);
-    g.fillStyle = `hsla(${hue},95%,75%,${live ? 0.95 : 0.35})`;
+    g.fillStyle = `hsla(${hue},90%,36%,${live ? 0.95 : 0.4})`;
     g.fill();
   }
 
