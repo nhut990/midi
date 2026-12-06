@@ -106,7 +106,6 @@
   }
   .trk input[type=range] { flex: 1; min-width: 0; accent-color: hsl(var(--h) 60% 62%); height: 18px; margin: 0; }
   .trk .pct { width: 36px; text-align: right; font-size: 11px; color: rgba(30,30,45,.55); font-variant-numeric: tabular-nums; flex: none; }
-  .trk-hint { display: none; }
   .trk-drum { margin-top: 3px; font-size: 11px; color: rgba(30,30,45,.55); }
 
   /* Chọn nhạc cụ cho từng track */
@@ -205,7 +204,8 @@
 <!-- Phần tử audio để iOS/Safari coi đây là "đang phát nhạc" và không tắt tiếng khi ẩn app / khoá màn hình -->
 <audio id="out" playsinline style="display:none"></audio>
 
-<!-- Ghim đúng phiên bản thư viện mà trang SpessaSynth 4.2.12 đang dùng -->
+<!-- Ghim cố định phiên bản thư viện: spessasynth_lib 4.2.14 + spessasynth_core 4.2.11 (khớp với package-lock của repo).
+     File processor bên dưới PHẢI cùng phiên bản với spessasynth_lib. -->
 <script type="importmap">
 {
   "imports": {
@@ -217,10 +217,11 @@
 <script type="module">
   import { WorkletSynthesizer, Sequencer } from "spessasynth_lib";
 
-  // Tài nguyên lấy từ trang SpessaSynth của bạn
+  // Soundfont lấy từ trang SpessaSynth của bạn.
+  // Processor lấy từ chính gói spessasynth_lib cùng phiên bản (không lệch phiên bản khi bạn build lại trang).
   const SITE = "https://nhut990.github.io/SpessaSynth/";
   const SOUNDFONT_URL = SITE + "soundfonts/GeneralUserGS.sf3";
-  const PROCESSOR_URL = SITE + "spessasynth_processor.min.js";
+  const PROCESSOR_URL = "https://cdn.jsdelivr.net/npm/spessasynth_lib@4.2.14/dist/spessasynth_processor.min.js";
 
   const $ = (id) => document.getElementById(id);
   const statusEl = $("status"), loadBar = $("loadBar"), drop = $("drop"), fileInput = $("file");
@@ -246,6 +247,10 @@
 
   // Chỉ ghi vào DOM khi nội dung thật sự đổi (đỡ tốn pin)
   function setText(el, text) { if (el.textContent !== text) el.textContent = text; }
+
+  // Thả file lệch ra ngoài vùng kéo thả thì không để trình duyệt mở file và rời khỏi trang
+  window.addEventListener("dragover", (e) => e.preventDefault());
+  window.addEventListener("drop", (e) => e.preventDefault());
 
   // 1) Tải soundfont ngay khi mở trang (có hiển thị tiến trình)
   async function loadSoundFont() {
@@ -457,7 +462,7 @@
       '<div class="trk-bot"><input type="range" min="0" max="100" value="100"><span class="pct">100%</span></div>' +
       (isDrum
         ? '<div class="trk-drum">Kênh trống — không đổi nhạc cụ</div>'
-        : '<div class="trk-hint">Chạm để đổi nhạc cụ</div><div class="trk-ins"><select aria-label="Nhạc cụ"></select><button type="button" class="mini" disabled>Gốc</button></div>');
+        : '<div class="trk-ins"><select aria-label="Nhạc cụ"></select><button type="button" class="mini" disabled>Gốc</button></div>');
     el.querySelector(".trk-name").textContent = title;
     el.querySelector(".trk-sub").textContent = sub;
     const row = {
@@ -466,7 +471,6 @@
       slider: el.querySelector(".trk-bot input"),
       pctEl: el.querySelector(".pct"),
       sel: el.querySelector("select"),
-      hint: el.querySelector(".trk-hint"),
       resetBtn: el.querySelector("button.mini"),
       locked: false,        // đang dùng nhạc cụ do người dùng chọn
       songProgram: -1,      // nhạc cụ hiện tại mà chính bài nhạc đặt
@@ -491,14 +495,12 @@
       row.sel.addEventListener("change", () => {
         row.locked = true;                       // đặt trước để sự kiện trả về không ghi đè
         row.sel.classList.add("custom");
-        row.hint.textContent = "Đã đổi · bấm Gốc để trả lại";
         row.resetBtn.disabled = false;
         setInstrument(ch, Number(row.sel.value));
       });
       row.resetBtn.addEventListener("click", () => {
         row.locked = false;
         row.sel.classList.remove("custom");
-        row.hint.textContent = "Chạm để đổi nhạc cụ";
         row.resetBtn.disabled = true;
         if (row.songProgram >= 0) row.sel.value = String(row.songProgram);
         releaseInstrument(ch, row.songProgram);
@@ -692,7 +694,8 @@
     }
   }
 
-  // Cập nhật thời gian / thanh tua / biểu tượng: 4 lần mỗi giây là đủ (tách khỏi vòng vẽ)
+  // Cập nhật thời gian / thanh tua / biểu tượng: 4 lần mỗi giây là đủ (tách khỏi vòng vẽ).
+  // Vẫn chạy khi màn hình khoá để thanh tiến trình trên màn hình khoá (Media Session) đúng.
   let lastPos = 0;
   function uiTick() {
     if (!seq || seeking) return;
@@ -868,6 +871,7 @@
   // Demo: các file MIDI nhẹ được tải ngầm ngay khi mở trang,
   // bấm nút Demo là phát luôn như người dùng tự chọn file.
   // Thứ tự trong mảng này cũng là thứ tự phát.
+  // (Trong repo còn file loi-tt-r-thuong-1.mid chưa có trong danh sách; thêm vào đây nếu muốn phát.)
   // ---------------------------------------------------------------
   const DEMO_BASE = "https://raw.githubusercontent.com/nhut990/SpessaSynth/master/midi-demo/";
   const DEMO_SONGS = [
