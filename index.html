@@ -87,44 +87,39 @@
 
   .tracks { display: flex; flex-direction: column; gap: 6px; max-height: 360px; overflow-y: auto; }
   .tracks:empty { display: none; }
-  .trk { border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px 7px; }
-  .trk-top { display: flex; align-items: center; gap: 8px; font-size: 13px; min-width: 0; }
-  .trk-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-  .trk-sub { color: var(--muted); font-size: 11px; flex: none; margin-left: auto; }
-  .trk-bot { display: flex; align-items: center; gap: 10px; margin-top: 3px; }
-  .trk canvas { display: block; width: 100%; height: 30px; margin-top: 5px; border-radius: 7px;
-    background: radial-gradient(ellipse at 50% 50%, rgba(255,255,255,.06), rgba(255,255,255,.015) 70%); }
 
-  /* Chọn nhạc cụ cho từng track */
-  .trk-ins { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
-  .trk-ins select {
-    flex: 1; min-width: 0; padding: 7px 8px; font-size: 13px;
-    color: var(--text); background: #26262c;
-    border: 1px solid var(--line); border-radius: 8px;
-  }
-  .trk-ins select.custom { border-color: var(--accent); color: var(--accent-2); }
-  button.mini { width: auto; height: 26px; padding: 0 11px; border-radius: 13px; font-size: 11px; flex: none; }
-  .trk-drum { margin-top: 3px; font-size: 11px; color: var(--muted); }
-
-  /* Mỗi kênh một khung màu sáng riêng (màu lấy từ biến --h do code đặt) */
-  /* Tất cả các kênh dùng chung một màu tím nhạt, nhẹ nhàng */
+  /* Mỗi kênh: khung tím nhạt */
   .trk {
     --h: 265;
+    border-radius: 10px; padding: 6px 10px 7px;
     background: hsl(var(--h) 80% 95%);
     border: 1px solid hsl(var(--h) 45% 85%);
     color: #2a2a35;
   }
-  .trk .trk-sub, .trk .pct, .trk .trk-drum { color: rgba(30,30,45,.55); }
-  .trk canvas { background: rgba(255,255,255,.8); }
-  .trk input[type=range] { accent-color: hsl(var(--h) 60% 62%); height: 18px; margin: 0; }
+  .trk-top { display: flex; align-items: center; gap: 8px; font-size: 13px; min-width: 0; }
+  .trk-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .trk-sub { font-size: 11px; flex: none; margin-left: auto; color: rgba(30,30,45,.55); }
+  .trk-bot { display: flex; align-items: center; gap: 10px; margin-top: 3px; }
+  .trk canvas {
+    display: block; width: 100%; height: 30px; margin-top: 5px; border-radius: 7px;
+    background: rgba(255,255,255,.8);
+  }
+  .trk input[type=range] { flex: 1; min-width: 0; accent-color: hsl(var(--h) 60% 62%); height: 18px; margin: 0; }
+  .trk .pct { width: 36px; text-align: right; font-size: 11px; color: rgba(30,30,45,.55); font-variant-numeric: tabular-nums; flex: none; }
   .trk-hint { display: none; }
+  .trk-drum { margin-top: 3px; font-size: 11px; color: rgba(30,30,45,.55); }
+
+  /* Chọn nhạc cụ cho từng track */
+  .trk-ins { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
   .trk-ins select {
+    flex: 1; min-width: 0;
     appearance: none; -webkit-appearance: none;
     padding: 5px 28px 5px 9px; font-weight: 600; font-size: 12px;
-    color: #2a2a35; border: 1px solid hsl(var(--h) 45% 80%);
+    color: #2a2a35; border: 1px solid hsl(var(--h) 45% 80%); border-radius: 8px;
     background: #fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23555' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 10px center / 12px;
   }
   .trk-ins select.custom { color: hsl(var(--h) 55% 38%); border-color: hsl(var(--h) 55% 62%); }
+  button.mini { width: auto; height: 26px; padding: 0 11px; border-radius: 13px; font-size: 11px; flex: none; }
   .trk button.mini { background: rgba(255,255,255,.9); color: #2a2a35; border: 1px solid hsl(var(--h) 45% 80%); }
   .trk button.mini:hover:not(:disabled) { background: #fff; }
 
@@ -133,8 +128,6 @@
   .tone .val { min-width: 44px; text-align: center; color: var(--text); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
   button.sm { width: 36px; height: 36px; font-size: 20px; line-height: 1; }
   button.reset { width: auto; height: 36px; padding: 0 12px; border-radius: 18px; font-size: 12px; }
-  .trk input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); }
-  .trk .pct { width: 36px; text-align: right; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; flex: none; }
 
   .list-head { display: flex; justify-content: space-between; margin: 20px 0 6px; font-size: 12px; color: var(--muted); }
   .list {
@@ -249,6 +242,10 @@
   };
   const baseName = (n) => n.replace(/\.[^.]+$/, "");
   const currentName = () => names[seq?.songIndex ?? 0] || "Không tên";
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  // Chỉ ghi vào DOM khi nội dung thật sự đổi (đỡ tốn pin)
+  function setText(el, text) { if (el.textContent !== text) el.textContent = text; }
 
   // 1) Tải soundfont ngay khi mở trang (có hiển thị tiến trình)
   async function loadSoundFont() {
@@ -279,13 +276,15 @@
   // Web Audio thuần sẽ bị Safari tắt khi ẩn app / khoá màn hình.
   // Cách xử lý: đưa âm thanh qua MediaStream vào thẻ <audio> đang phát,
   // đặt audioSession = "playback", và khai báo Media Session (nút trên màn hình khoá).
-  // Phải chạy ngay trong lúc người dùng chạm.
+  // Hàm này được gọi cả lúc khởi động sớm (chưa chạm, context ở trạng thái suspended)
+  // lẫn khi người dùng chạm (lúc đó mới resume + play thật sự).
   // ---------------------------------------------------------------
   function unlockAudio() {
     try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch {}
 
     if (!ctx) {
-      ctx = new AudioContext();
+      // "playback": bộ đệm lớn hơn, đỡ hụt âm thanh (méo tone / lag) trên Safari
+      ctx = new AudioContext({ latencyHint: "playback" });
       ctx.addEventListener("statechange", keepAlive);
 
       gain = ctx.createGain();
@@ -352,6 +351,17 @@
   const HIST = 110;
   let rows = [];
   const rowByCh = new Map();
+  const rowByEl = new Map();
+
+  // Chỉ vẽ những kênh đang nằm trong tầm nhìn (khung danh sách kênh có cuộn)
+  const io = "IntersectionObserver" in window
+    ? new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          const r = rowByEl.get(e.target);
+          if (r) r.visible = e.isIntersecting;
+        }
+      }, { threshold: 0 })
+    : null;
 
   function setTrackVolume(ch, pct) {
     if (!synth) return;
@@ -418,13 +428,16 @@
     if (songProgram >= 0) synth.programChange(ch, songProgram);
   }
 
-  // Nâng / hạ tone (transpose) cho cả bài, từng nửa cung; kênh trống không bị đổi
+  // Nâng / hạ tone (transpose) cho cả bài, từng nửa cung; kênh trống (kênh 10 của mỗi port) không bị đổi
   let tone = 0;
   const toneVal = $("toneVal");
   function applyTone() {
     if (!synth) return;
     const n = synth.channelProperties.length || 16;
-    for (let ch = 0; ch < n; ch++) synth.transposeChannel(ch, tone);
+    for (let ch = 0; ch < n; ch++) {
+      if (ch % 16 === 9) continue;   // bỏ qua kênh trống
+      synth.transposeChannel(ch, tone);
+    }
   }
   function setTone(v) {
     tone = Math.max(-12, Math.min(12, v));
@@ -460,7 +473,10 @@
       pct: 100, level: 0, pitch: 60, phase: 0, dpr: 1,
       hue: 265,   // một màu duy nhất cho mọi kênh
       hist: new Array(HIST).fill(0),
-      active: new Set()
+      active: new Set(),
+      visible: true,        // IntersectionObserver sẽ cập nhật
+      quiet: 0,             // số khung liên tiếp không có âm (để ngừng vẽ đường phẳng)
+      gW: 0                 // bề rộng canvas mà các gradient đã được tạo cho
     };
     row.g = row.canvas.getContext("2d");
     el.style.setProperty("--h", row.hue);
@@ -490,7 +506,9 @@
     }
     rows.push(row);
     rowByCh.set(ch, row);
+    rowByEl.set(el, row);
     tracksEl.appendChild(el);
+    if (io) io.observe(el);
     fitCanvas(row);
   }
 
@@ -506,8 +524,10 @@
     for (const r of rows) {
       if (r.pct < 100) { try { synth.controllerChange(r.ch, 11, 127); } catch {} }
     }
+    if (io) io.disconnect();
     rows = [];
     rowByCh.clear();
+    rowByEl.clear();
     tracksEl.innerHTML = "";
 
     const tracks = (midiData || seq?.midiData)?.tracks || [];
@@ -536,6 +556,7 @@
       if (!r) return;
       r.active.add(d.midiNote);
       r.pitch = d.midiNote;
+      r.quiet = 0;
       r.level = Math.max(r.level, (0.4 + 0.6 * d.velocity / 127) * (r.pct / 100));
     });
     synth.eventHandler.addEvent("noteOff", "trk", (d) => {
@@ -564,6 +585,8 @@
     r.dpr = dpr;
     r.canvas.width = Math.round(w * dpr);
     r.canvas.height = Math.round(h * dpr);
+    r.gW = 0;          // đổi cỡ thì tạo lại gradient
+    paintWave(r);      // vẽ lại ngay vì đổi cỡ canvas làm trống hình
   }
   window.addEventListener("resize", () => rows.forEach(fitCanvas));
 
@@ -578,11 +601,29 @@
     g.lineTo(l[0], l[1]);
   }
 
+  // Gradient chỉ tạo một lần cho mỗi cỡ canvas (trước đây tạo lại mỗi khung hình)
+  function buildGradients(r) {
+    const g = r.g, W = r.canvas.width, hue = r.hue;
+    const mk = (stops) => {
+      const gr = g.createLinearGradient(0, 0, W, 0);
+      stops.forEach(([o, c]) => gr.addColorStop(o, c));
+      return gr;
+    };
+    r.fillLive = mk([[0, `hsla(${hue},80%,48%,0)`], [1, `hsla(${hue},80%,48%,.35)`]]);
+    r.fillIdle = mk([[0, `hsla(${hue},80%,48%,0)`], [1, `hsla(${hue},80%,48%,.12)`]]);
+    r.strokeLive = mk([[0, `hsla(${hue},85%,42%,0)`], [0.5, `hsla(${hue},85%,42%,.75)`], [1, `hsla(${hue},90%,38%,1)`]]);
+    r.strokeIdle = mk([[0, `hsla(${hue},85%,42%,0)`], [0.5, `hsla(${hue},85%,42%,.3)`], [1, `hsla(${hue},90%,38%,.45)`]]);
+    r.gW = W;
+  }
+
   // Vẽ sóng: đường sóng chạy từ phải sang trái, biên độ theo độ mạnh của nốt,
   // tần số theo cao độ nốt (nốt trầm sóng thưa, nốt cao sóng dày). Đây là hình minh hoạ
   // dựa trên các nốt đang chơi chứ không phải mẫu âm thanh thật.
+  // Đã bỏ shadowBlur (rất nặng trên Safari di động) để máy mát hơn.
   function paintWave(r) {
     const g = r.g, W = r.canvas.width, H = r.canvas.height, mid = H / 2, n = r.hist.length;
+    if (!W || !H) return;
+    if (r.gW !== W) buildGradients(r);
     const amp = H * 0.47, hue = r.hue;
     const live = r.level > 0.02;
     g.clearRect(0, 0, W, H);
@@ -600,29 +641,19 @@
     }
 
     // vùng tô giữa sóng và đường giữa
-    const fill = g.createLinearGradient(0, 0, W, 0);
-    fill.addColorStop(0, `hsla(${hue},80%,48%,0)`);
-    fill.addColorStop(1, `hsla(${hue},80%,48%,${live ? 0.35 : 0.12})`);
     g.beginPath();
     smoothPath(g, top);
     g.lineTo(W, mid); g.lineTo(0, mid); g.closePath();
-    g.fillStyle = fill;
+    g.fillStyle = live ? r.fillLive : r.fillIdle;
     g.fill();
 
-    // đường sóng chính, có phát sáng khi đang có âm thanh
-    const stroke = g.createLinearGradient(0, 0, W, 0);
-    stroke.addColorStop(0, `hsla(${hue},85%,42%,0)`);
-    stroke.addColorStop(0.5, `hsla(${hue},85%,42%,${live ? 0.75 : 0.3})`);
-    stroke.addColorStop(1, `hsla(${hue},90%,38%,${live ? 1 : 0.45})`);
-    g.save();
-    if (live) { g.shadowColor = `hsla(${hue},90%,50%,.5)`; g.shadowBlur = 6 * r.dpr; }
+    // đường sóng chính
     g.lineWidth = 2 * r.dpr;
     g.lineJoin = g.lineCap = "round";
-    g.strokeStyle = stroke;
+    g.strokeStyle = live ? r.strokeLive : r.strokeIdle;
     g.beginPath();
     smoothPath(g, top);
     g.stroke();
-    g.restore();
 
     // đầu sóng: chấm sáng ở mép phải, nhấp nháy theo nốt mới
     const head = top[top.length - 4];
@@ -632,15 +663,26 @@
     g.fill();
   }
 
+  // Vòng vẽ: ~20 khung/giây, chỉ chạy khi đang phát, tab đang hiện, và chỉ vẽ kênh trong tầm nhìn
   let lastDraw = 0;
-  function drawTracks(now) {
-    if (now - lastDraw < 33) return;   // ~30 khung hình/giây
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (!seq || seq.paused || document.hidden) return;
+    if (now - lastDraw < 50) return;
     const dt = Math.min(0.1, (now - lastDraw) / 1000);
     lastDraw = now;
     for (const r of rows) {
+      if (!r.visible) continue;
       const act = r.active.size > 0;
       // độ mạnh giảm dần sau mỗi nốt, giữ mức nền khi nốt còn đang ngân
       r.level = Math.max(r.level * 0.92, act ? 0.22 * (r.pct / 100) : 0);
+      if (!act && r.level < 0.004) {
+        r.level = 0;
+        if (r.quiet > HIST) continue;     // đường đã phẳng hoàn toàn, khỏi vẽ lại
+        r.quiet++;
+      } else {
+        r.quiet = 0;
+      }
       const f = 2.2 + (r.pitch / 127) * 7.5;           // tần số hiển thị (Hz)
       r.phase += 2 * Math.PI * f * dt;
       const v = r.level * (0.72 * Math.sin(r.phase) + 0.28 * Math.sin(r.phase * 2.03 + 1));
@@ -650,8 +692,35 @@
     }
   }
 
-  // 2) Khởi tạo bộ tổng hợp âm thanh (phải sau thao tác của người dùng)
-  async function initAudio() {
+  // Cập nhật thời gian / thanh tua / biểu tượng: 4 lần mỗi giây là đủ (tách khỏi vòng vẽ)
+  let lastPos = 0;
+  function uiTick() {
+    if (!seq || seeking) return;
+    const d = seq.duration || 0, t = Math.min(seq.currentTime, d);
+    setText(curEl, fmt(t));
+    setText(durEl, fmt(d));
+    const sv = String(d ? Math.round(t / d * 1000) : 0);
+    if (seek.value !== sv) seek.value = sv;
+    const shouldBePaused = seq.paused;
+    if (($("icoPlay").style.display === "none") === shouldBePaused) updatePlayIcon();
+    const now = performance.now();
+    if (now - lastPos > 1000 && d && "mediaSession" in navigator && navigator.mediaSession.setPositionState) {
+      lastPos = now;
+      try { navigator.mediaSession.setPositionState({ duration: d, position: t, playbackRate: 1 }); } catch {}
+    }
+  }
+
+  // 2) Khởi tạo bộ tổng hợp âm thanh.
+  // Chạy sớm ngay khi soundfont tải xong (context còn suspended vẫn nạp được), để lúc bấm phát
+  // không phải giải mã soundfont → hết lag/lệch tone 1-2 giây đầu.
+  let initPromise = null;
+  function initAudio() {
+    if (!initPromise) {
+      initPromise = doInit().catch((e) => { initPromise = null; throw e; });
+    }
+    return initPromise;
+  }
+  async function doInit() {
     if (seq) return;
     statusEl.textContent = "Đang khởi động bộ tổng hợp…";
     unlockAudio();
@@ -662,8 +731,9 @@
     await synth.soundBankManager.addSoundBank(soundFont, "main");
     await synth.isReady;
 
-    seq = new Sequencer(synth);
-    seq.loopCount = 0;
+    const s = new Sequencer(synth);
+    s.loopCount = 0;
+    seq = s;
 
     // Nhiều bài: thư viện tự chuyển bài kế tiếp và quay về bài đầu sau bài cuối (lặp lại tất cả).
     hookTrackEvents();
@@ -671,16 +741,12 @@
       const hadOverride = buildTracks(midiData);
       // Nếu bài trước bị chỉnh nhạc cụ/âm lượng: lệnh đổi nhạc cụ đầu bài mới có thể đã bị khoá chặn,
       // nên sau khi mở khoá, tua lại đầu bài để bộ tổng hợp nạp lại đúng nhạc cụ gốc của bài mới.
-      if (hadOverride) {
-        setTimeout(() => {
-          if (!seq) return;
-          try { seq.currentTime = 0; } catch {}
-          applyTone();
-        }, 100);
-      }
-      // bài mới có thể đặt lại kênh, nên áp lại tone đang chọn
-      applyTone();
-      setTimeout(applyTone, 120);
+      // Bài trước không bị chỉnh thì không cần tua (đỡ giật đầu bài).
+      setTimeout(() => {
+        if (!seq) return;
+        if (hadOverride) { try { seq.currentTime = 0; } catch {} }
+        if (tone !== 0) applyTone();   // tone 0 là mặc định, khỏi gửi lệnh thừa
+      }, 100);
       // chờ thư viện cập nhật songIndex rồi mới hiển thị
       setTimeout(() => { refreshSongUI(); durEl.textContent = fmt(seq.duration); }, 50);
     });
@@ -694,7 +760,8 @@
     });
 
     setupMediaSession();
-    requestAnimationFrame(tick);
+    requestAnimationFrame(frame);
+    setInterval(uiTick, 250);
   }
 
   // Phát danh sách nhiều file (hoặc 1 file)
@@ -713,14 +780,17 @@
     if (!items.length || !soundFont) return;
     try {
       await initAudio();
-      keepAlive();
+      unlockAudio();
+      // Đợi đường âm thanh (context + thẻ audio) chạy thật rồi mới phát nhạc
       if (ctx.state !== "running") await ctx.resume();
+      if (streamDest) { try { await outEl.play(); } catch {} }
 
       const list = items.map((it) => ({ binary: it.binary, fileName: it.fileName }));
       names = items.map((it) => it.title);
       renderList();
 
       seq.loadNewSongList(list);
+      await sleep(250);   // cho bộ đệm âm thanh ổn định trước nốt đầu tiên
       seq.play();
       refreshSongUI();
       seek.disabled = playBtn.disabled = stopBtn.disabled = false;
@@ -794,24 +864,6 @@
     if ("mediaSession" in navigator && seq) { try { navigator.mediaSession.playbackState = paused ? "paused" : "playing"; } catch {} }
   }
 
-  let lastPos = 0;
-  function tick(now) {
-    drawTracks(now);
-    if (seq && !seeking) {
-      const d = seq.duration || 0, t = Math.min(seq.currentTime, d);
-      curEl.textContent = fmt(t);
-      durEl.textContent = fmt(d);
-      seek.value = d ? Math.round(t / d * 1000) : 0;
-      const shouldBePaused = seq.paused;
-      if (($("icoPlay").style.display === "none") === shouldBePaused) updatePlayIcon();
-      if (now - lastPos > 1000 && d && "mediaSession" in navigator && navigator.mediaSession.setPositionState) {
-        lastPos = now;
-        try { navigator.mediaSession.setPositionState({ duration: d, position: t, playbackRate: 1 }); } catch {}
-      }
-    }
-    requestAnimationFrame(tick);
-  }
-
   // ---------------------------------------------------------------
   // Demo: các file MIDI nhẹ được tải ngầm ngay khi mở trang,
   // bấm nút Demo là phát luôn như người dùng tự chọn file.
@@ -875,12 +927,18 @@
   });
   vol.addEventListener("input", () => { if (gain) gain.gain.value = vol.value / 100; });
 
-  // Bắt đầu: tải ngầm các bài demo song song với soundfont
+  // Bắt đầu: tải ngầm các bài demo song song với soundfont,
+  // rồi khởi động sẵn bộ tổng hợp ngay khi soundfont về tới.
   preloadDemo();
   loadSoundFont()
-    .then((buf) => {
+    .then(async (buf) => {
       soundFont = buf;
       loadBar.style.width = "100%";
+      try {
+        await initAudio();   // khởi động sớm; nếu lỗi thì sẽ thử lại khi bấm phát
+      } catch (e) {
+        console.warn("Khởi động sớm không thành công, sẽ khởi động khi bấm phát", e);
+      }
       statusEl.textContent = "Sẵn sàng — chọn file MIDI hoặc bấm Demo";
       drop.classList.remove("disabled");
       demoBtn.disabled = false;
