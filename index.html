@@ -85,47 +85,47 @@
   .volume { display: flex; align-items: center; gap: 10px; margin-top: 18px; color: var(--muted); font-size: 12px; }
   .volume input { flex: 1; accent-color: var(--accent); }
 
-  .tracks { display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto; }
+  .tracks { display: flex; flex-direction: column; gap: 6px; max-height: 360px; overflow-y: auto; }
   .tracks:empty { display: none; }
-  .trk { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .trk { border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px 7px; }
   .trk-top { display: flex; align-items: center; gap: 8px; font-size: 13px; min-width: 0; }
   .trk-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .trk-sub { color: var(--muted); font-size: 11px; flex: none; margin-left: auto; }
-  .trk-bot { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
-  .trk canvas { display: block; width: 100%; height: 56px; margin-top: 8px; border-radius: 8px;
+  .trk-bot { display: flex; align-items: center; gap: 10px; margin-top: 3px; }
+  .trk canvas { display: block; width: 100%; height: 30px; margin-top: 5px; border-radius: 7px;
     background: radial-gradient(ellipse at 50% 50%, rgba(255,255,255,.06), rgba(255,255,255,.015) 70%); }
 
   /* Chọn nhạc cụ cho từng track */
-  .trk-ins { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .trk-ins { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
   .trk-ins select {
     flex: 1; min-width: 0; padding: 7px 8px; font-size: 13px;
     color: var(--text); background: #26262c;
     border: 1px solid var(--line); border-radius: 8px;
   }
   .trk-ins select.custom { border-color: var(--accent); color: var(--accent-2); }
-  button.mini { width: auto; height: 30px; padding: 0 12px; border-radius: 15px; font-size: 11px; flex: none; }
-  .trk-drum { margin-top: 8px; font-size: 12px; color: var(--muted); }
+  button.mini { width: auto; height: 26px; padding: 0 11px; border-radius: 13px; font-size: 11px; flex: none; }
+  .trk-drum { margin-top: 3px; font-size: 11px; color: var(--muted); }
 
   /* Mỗi kênh một khung màu sáng riêng (màu lấy từ biến --h do code đặt) */
+  /* Tất cả các kênh dùng chung một màu tím nhạt, nhẹ nhàng */
   .trk {
-    --h: 260;
-    background: hsl(var(--h) 90% 89%);
-    border: 1px solid hsl(var(--h) 60% 68%);
-    color: #1b1b22;
+    --h: 265;
+    background: hsl(var(--h) 80% 95%);
+    border: 1px solid hsl(var(--h) 45% 85%);
+    color: #2a2a35;
   }
-  .trk .trk-sub, .trk .pct, .trk .trk-drum { color: rgba(20,20,30,.62); }
-  .trk canvas { background: rgba(255,255,255,.7); }
-  .trk input[type=range] { accent-color: hsl(var(--h) 75% 42%); }
-  .trk-hint { margin-top: 8px; font-size: 11px; color: rgba(20,20,30,.5); }
-  .trk-ins { margin-top: 3px; }
+  .trk .trk-sub, .trk .pct, .trk .trk-drum { color: rgba(30,30,45,.55); }
+  .trk canvas { background: rgba(255,255,255,.8); }
+  .trk input[type=range] { accent-color: hsl(var(--h) 60% 62%); height: 18px; margin: 0; }
+  .trk-hint { display: none; }
   .trk-ins select {
     appearance: none; -webkit-appearance: none;
-    padding: 8px 30px 8px 10px; font-weight: 600;
-    color: #1b1b22; border: 1px solid hsl(var(--h) 55% 58%);
+    padding: 5px 28px 5px 9px; font-weight: 600; font-size: 12px;
+    color: #2a2a35; border: 1px solid hsl(var(--h) 45% 80%);
     background: #fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23555' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 10px center / 12px;
   }
-  .trk-ins select.custom { color: hsl(var(--h) 75% 28%); border-color: hsl(var(--h) 75% 40%); }
-  .trk button.mini { background: rgba(255,255,255,.85); color: #1b1b22; border: 1px solid hsl(var(--h) 55% 58%); }
+  .trk-ins select.custom { color: hsl(var(--h) 55% 38%); border-color: hsl(var(--h) 55% 62%); }
+  .trk button.mini { background: rgba(255,255,255,.9); color: #2a2a35; border: 1px solid hsl(var(--h) 45% 80%); }
   .trk button.mini:hover:not(:disabled) { background: #fff; }
 
   .tone { display: flex; align-items: center; gap: 10px; margin-top: 14px; color: var(--muted); font-size: 12px; }
@@ -458,7 +458,7 @@
       locked: false,        // đang dùng nhạc cụ do người dùng chọn
       songProgram: -1,      // nhạc cụ hiện tại mà chính bài nhạc đặt
       pct: 100, level: 0, pitch: 60, phase: 0, dpr: 1,
-      hue: Math.round((rows.length * 137.5 + 20) % 360),   // mỗi kênh một màu sáng riêng (các kênh liền kề khác hẳn nhau)
+      hue: 265,   // một màu duy nhất cho mọi kênh
       hist: new Array(HIST).fill(0),
       active: new Set()
     };
@@ -495,10 +495,16 @@
   }
 
   function buildTracks(midiData) {
-    // trả lại âm lượng gốc và nhạc cụ gốc cho các track của bài trước
+    // Bài trước có bị người dùng đổi nhạc cụ / kéo nhỏ âm lượng kênh nào không?
+    const hadOverride = rows.some((r) => r.locked || r.pct < 100);
+    // Trả mọi kênh về mặc định: mở khoá nhạc cụ và âm lượng, đưa expression về tối đa
+    const nCh = Math.max(16, synth.channelProperties.length || 16);
+    for (let ch = 0; ch < nCh; ch++) {
+      try { synth.lockController(ch, -1, false); } catch {}
+      try { synth.lockController(ch, 11, false); } catch {}
+    }
     for (const r of rows) {
-      try { synth.lockController(r.ch, 11, false); } catch {}
-      try { synth.lockController(r.ch, -1, false); } catch {}
+      if (r.pct < 100) { try { synth.controllerChange(r.ch, 11, 127); } catch {} }
     }
     rows = [];
     rowByCh.clear();
@@ -521,6 +527,7 @@
     });
     tracksHead.classList.toggle("hidden", rows.length === 0);
     tracksCount.textContent = rows.length + " kênh";
+    return hadOverride;
   }
 
   function hookTrackEvents() {
@@ -661,7 +668,16 @@
     // Nhiều bài: thư viện tự chuyển bài kế tiếp và quay về bài đầu sau bài cuối (lặp lại tất cả).
     hookTrackEvents();
     seq.eventHandler.addEvent("songChange", "ui", (midiData) => {
-      buildTracks(midiData);
+      const hadOverride = buildTracks(midiData);
+      // Nếu bài trước bị chỉnh nhạc cụ/âm lượng: lệnh đổi nhạc cụ đầu bài mới có thể đã bị khoá chặn,
+      // nên sau khi mở khoá, tua lại đầu bài để bộ tổng hợp nạp lại đúng nhạc cụ gốc của bài mới.
+      if (hadOverride) {
+        setTimeout(() => {
+          if (!seq) return;
+          try { seq.currentTime = 0; } catch {}
+          applyTone();
+        }, 100);
+      }
       // bài mới có thể đặt lại kênh, nên áp lại tone đang chọn
       applyTone();
       setTimeout(applyTone, 120);
@@ -799,16 +815,17 @@
   // ---------------------------------------------------------------
   // Demo: các file MIDI nhẹ được tải ngầm ngay khi mở trang,
   // bấm nút Demo là phát luôn như người dùng tự chọn file.
+  // Thứ tự trong mảng này cũng là thứ tự phát.
   // ---------------------------------------------------------------
   const DEMO_BASE = "https://raw.githubusercontent.com/nhut990/SpessaSynth/master/midi-demo/";
   const DEMO_SONGS = [
-    ["giot-le-dai-trang.mid", "Giọt Lệ Đài Trang"],
     ["lan-va-diep.mid", "Lan Và Điệp"],
+    ["te-thien.mid", "Tề Thiên"],
+    ["giot-le-dai-trang.mid", "Giọt Lệ Đài Trang"],
     ["lk-cha-cha-2.mid", "LK Cha Cha 2"],
     ["lk-huc-t-vu.mid", "LK Tuấn Vũ"],
-    ["loi-tt-r-thuong-1.mid", "Lời Tỏ Tình Dễ Thương"],
-    ["tay-du-ky-dau-phim.mid", "Tây Du Ký (Đầu Phim)"],
-    ["te-thien.mid", "Tề Thiên"]
+    ["chiecla.mid", "Chiếc Lá Mùa Đông"],
+    ["tay-du-ky-dau-phim.mid", "Tây Du Ký (Đầu Phim)"]
   ];
   const demoBtn = $("demo");
   let demoReady = null;   // Promise<[{ buffer, fileName, title }]>
