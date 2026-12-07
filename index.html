@@ -145,6 +145,10 @@
   .list li.current { background: rgba(139,92,246,.16); color: var(--accent-2); }
   .list li .n { width: 22px; text-align: right; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; flex: none; }
   .list li .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .more { margin: 22px 0 0; text-align: center; font-size: 13px; }
+  .more a { color: var(--accent-2); text-decoration: none; font-weight: 600; }
+  .more a:hover { text-decoration: underline; }
 </style>
 </head>
 <body>
@@ -199,6 +203,8 @@
 
   <div class="list-head hidden" id="listHead"><span>Danh sách phát (lặp lại tất cả)</span><span id="count"></span></div>
   <ul class="list" id="list"></ul>
+
+  <p class="more"><a href="https://nhut990.github.io/SpessaSynth/" target="_blank" rel="noopener">Phát MIDI phiên bản nâng cao →</a></p>
 </main>
 
 <!-- Phần tử audio để iOS/Safari coi đây là "đang phát nhạc" và không tắt tiếng khi ẩn app / khoá màn hình -->
@@ -306,7 +312,18 @@
     if (ctx.state !== "running") ctx.resume().catch(() => {});
     if (streamDest && outEl.paused) outEl.play().catch(() => {});
   }
-  ["pointerdown", "touchend", "click"].forEach((ev) => drop.addEventListener(ev, unlockAudio));
+  // Lần chạm đầu tiên trên trang: mở khoá âm thanh, rồi mới khởi động bộ tổng hợp.
+  // (Trước đây bộ tổng hợp được dựng khi chưa chạm gì; iPhone đời cũ sau đó đổi
+  //  tần số lấy mẫu của phiên âm thanh nên nhạc bị lệch tone vài giây đầu.)
+  let gestured = false;
+  function onFirstGesture() {
+    if (gestured) return;
+    gestured = true;
+    unlockAudio();
+    if (soundFont) initAudio().catch((e) => console.warn("Khởi động bộ tổng hợp lỗi, sẽ thử lại khi bấm phát", e));
+  }
+  ["pointerdown", "touchend", "click"].forEach((ev) =>
+    document.addEventListener(ev, onFirstGesture, { passive: true }));
 
   // Giữ cho âm thanh chạy khi trang bị ẩn / bị gián đoạn
   function keepAlive() {
@@ -727,6 +744,13 @@
     if (seq) return;
     statusEl.textContent = "Đang khởi động bộ tổng hợp…";
     unlockAudio();
+    // Chờ đường âm thanh (context + thẻ audio) chạy thật và đồng hồ âm thanh nhích lên,
+    // để bộ tổng hợp được tạo SAU khi iPhone đã chốt tần số lấy mẫu của phiên âm thanh.
+    if (ctx.state !== "running") { try { await ctx.resume(); } catch {} }
+    if (streamDest) { try { await outEl.play(); } catch {} }
+    const t0 = performance.now();
+    while (ctx.currentTime < 0.1 && performance.now() - t0 < 1500) await sleep(50);
+    await sleep(300);
     await ctx.audioWorklet.addModule(PROCESSOR_URL);
 
     synth = new WorkletSynthesizer(ctx);
@@ -765,6 +789,7 @@
     setupMediaSession();
     requestAnimationFrame(frame);
     setInterval(uiTick, 250);
+    if (!names.length) statusEl.textContent = "Sẵn sàng — chọn file MIDI hoặc bấm Demo";
   }
 
   // Phát danh sách nhiều file (hoặc 1 file)
@@ -940,11 +965,8 @@
     .then(async (buf) => {
       soundFont = buf;
       loadBar.style.width = "100%";
-      try {
-        await initAudio();   // khởi động sớm; nếu lỗi thì sẽ thử lại khi bấm phát
-      } catch (e) {
-        console.warn("Khởi động sớm không thành công, sẽ khởi động khi bấm phát", e);
-      }
+      // Chỉ khởi động bộ tổng hợp nếu người dùng đã chạm; chưa chạm thì đợi lần chạm đầu tiên
+      if (gestured) initAudio().catch((e) => console.warn("Khởi động bộ tổng hợp lỗi, sẽ thử lại khi bấm phát", e));
       statusEl.textContent = "Sẵn sàng — chọn file MIDI hoặc bấm Demo";
       drop.classList.remove("disabled");
       demoBtn.disabled = false;
