@@ -301,6 +301,7 @@
       gain = ctx.createGain();
       gain.gain.value = vol.value / 100;
       try {
+        if (location.search.includes("direct")) throw 0;   // thử phát thẳng, không qua thẻ <audio>
         streamDest = ctx.createMediaStreamDestination();
         gain.connect(streamDest);
         outEl.srcObject = streamDest.stream;
@@ -317,12 +318,11 @@
   //  tần số lấy mẫu của phiên âm thanh nên nhạc bị lệch tone vài giây đầu.)
   let gestured = false;
   function onFirstGesture() {
-    if (gestured) return;
     gestured = true;
     unlockAudio();
     if (soundFont) initAudio().catch((e) => console.warn("Khởi động bộ tổng hợp lỗi, sẽ thử lại khi bấm phát", e));
   }
-  ["pointerdown", "touchend", "click"].forEach((ev) =>
+  ["touchend", "click", "keydown"].forEach((ev) =>
     document.addEventListener(ev, onFirstGesture, { passive: true }));
 
   // Giữ cho âm thanh chạy khi trang bị ẩn / bị gián đoạn
@@ -740,14 +740,23 @@
     }
     return initPromise;
   }
+  // Không chờ vô hạn: iPhone có thể treo resume()/play() nếu chưa được phép phát âm thanh
+  async function startOutput() {
+    const wait = (p) => Promise.race([p.catch(() => {}), sleep(1500)]);
+    if (ctx.state !== "running") await wait(ctx.resume());
+    if (streamDest) await wait(outEl.play());
+    if (ctx.state !== "running") {
+      statusEl.textContent = "Chạm vào màn hình rồi bấm phát lại";
+      throw new Error("chưa bật được âm thanh, hãy chạm vào màn hình rồi thử lại");
+    }
+  }
   async function doInit() {
     if (seq) return;
     statusEl.textContent = "Đang khởi động bộ tổng hợp…";
     unlockAudio();
     // Chờ đường âm thanh (context + thẻ audio) chạy thật và đồng hồ âm thanh nhích lên,
     // để bộ tổng hợp được tạo SAU khi iPhone đã chốt tần số lấy mẫu của phiên âm thanh.
-    if (ctx.state !== "running") { try { await ctx.resume(); } catch {} }
-    if (streamDest) { try { await outEl.play(); } catch {} }
+    await startOutput();
     const t0 = performance.now();
     while (ctx.currentTime < 0.1 && performance.now() - t0 < 1500) await sleep(50);
     await sleep(300);
@@ -810,8 +819,7 @@
       await initAudio();
       unlockAudio();
       // Đợi đường âm thanh (context + thẻ audio) chạy thật rồi mới phát nhạc
-      if (ctx.state !== "running") await ctx.resume();
-      if (streamDest) { try { await outEl.play(); } catch {} }
+      await startOutput();
 
       const list = items.map((it) => ({ binary: it.binary, fileName: it.fileName }));
       names = items.map((it) => it.title);
@@ -901,8 +909,8 @@
   // ---------------------------------------------------------------
   const DEMO_BASE = "https://raw.githubusercontent.com/nhut990/SpessaSynth/master/midi-demo/";
   const DEMO_SONGS = [
-    ["20gril_you_are_my_love.mid", "Gril You Are My Love.mid"],
     ["lan-va-diep.mid", "Lan Và Điệp"],
+    ["20gril_you_are_my_love.mid", "Gril You Are My Love.mid"],
     ["te-thien.mid", "Tề Thiên"],
     ["giot-le-dai-trang.mid", "Giọt Lệ Đài Trang"],
     ["lk-cha-cha-2.mid", "LK Cha Cha 2"],
