@@ -238,7 +238,7 @@
   const tracksEl = $("tracks"), tracksHead = $("tracksHead"), tracksCount = $("tracksCount");
 
   let soundFont = null;   // ArrayBuffer của soundfont
-  let ctx, gain, streamDest, synth, seq;
+  let ctx, gain, synth, seq;
   let seeking = false;
   let names = [];         // tên các bài trong danh sách phát
 
@@ -284,34 +284,40 @@
 
   // ---------------------------------------------------------------
   // Âm thanh nền cho iPhone/Safari
-  // Web Audio thuần sẽ bị Safari tắt khi ẩn app / khoá màn hình.
-  // Cách xử lý: đưa âm thanh qua MediaStream vào thẻ <audio> đang phát,
-  // đặt audioSession = "playback", và khai báo Media Session (nút trên màn hình khoá).
+  // Tiếng nhạc phát thẳng ra loa; thẻ <audio> phát im lặng, đặt audioSession = "playback"
+  // và khai báo Media Session (nút trên màn hình khoá).
   // Hàm này được gọi cả lúc khởi động sớm (chưa chạm, context ở trạng thái suspended)
   // lẫn khi người dùng chạm (lúc đó mới resume + play thật sự).
   // ---------------------------------------------------------------
+  // 1 giây im lặng dạng WAV (44100 Hz, mono, 16-bit)
+  function silentWav() {
+    const rate = 44100, bytes = rate * 2;
+    const v = new DataView(new ArrayBuffer(44 + bytes));
+    const str = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+    str(0, "RIFF"); v.setUint32(4, 36 + bytes, true); str(8, "WAVEfmt ");
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true);
+    v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    str(36, "data"); v.setUint32(40, bytes, true);
+    return URL.createObjectURL(new Blob([v.buffer], { type: "audio/wav" }));
+  }
   function unlockAudio() {
     try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch {}
 
     if (!ctx) {
-      // "playback": bộ đệm lớn hơn, đỡ hụt âm thanh (méo tone / lag) trên Safari
-      ctx = new AudioContext({ latencyHint: "playback" });
+      // Giống trang SpessaSynth: cố định 44100 Hz, phát thẳng ra loa
+      ctx = new AudioContext({ sampleRate: 44100 });
       ctx.addEventListener("statechange", keepAlive);
 
       gain = ctx.createGain();
       gain.gain.value = vol.value / 100;
-      try {
-        if (location.search.includes("direct")) throw 0;   // thử phát thẳng, không qua thẻ <audio>
-        streamDest = ctx.createMediaStreamDestination();
-        gain.connect(streamDest);
-        outEl.srcObject = streamDest.stream;
-      } catch {
-        streamDest = null;
-        gain.connect(ctx.destination);   // dự phòng nếu trình duyệt không hỗ trợ
-      }
+      gain.connect(ctx.destination);
+      // Thẻ <audio> chỉ phát một đoạn im lặng để giữ phiên phát nhạc khi khoá màn hình
+      outEl.src = silentWav();
+      outEl.loop = true;
     }
     if (ctx.state !== "running") ctx.resume().catch(() => {});
-    if (streamDest && outEl.paused) outEl.play().catch(() => {});
+    if (outEl.paused) outEl.play().catch(() => {});
   }
   // Lần chạm đầu tiên trên trang: mở khoá âm thanh, rồi mới khởi động bộ tổng hợp.
   // (Trước đây bộ tổng hợp được dựng khi chưa chạm gì; iPhone đời cũ sau đó đổi
@@ -329,7 +335,7 @@
   function keepAlive() {
     if (!ctx || !seq || seq.paused) return;
     if (ctx.state !== "running") ctx.resume().catch(() => {});
-    if (streamDest && outEl.paused) outEl.play().catch(() => {});
+    if (outEl.paused) outEl.play().catch(() => {});
   }
   document.addEventListener("visibilitychange", keepAlive);
   window.addEventListener("pageshow", keepAlive);
@@ -744,7 +750,7 @@
   async function startOutput() {
     const wait = (p) => Promise.race([p.catch(() => {}), sleep(1500)]);
     if (ctx.state !== "running") await wait(ctx.resume());
-    if (streamDest) await wait(outEl.play());
+    await wait(outEl.play());
     if (ctx.state !== "running") {
       statusEl.textContent = "Chạm vào màn hình rồi bấm phát lại";
       throw new Error("chưa bật được âm thanh, hãy chạm vào màn hình rồi thử lại");
