@@ -85,42 +85,37 @@
   .volume { display: flex; align-items: center; gap: 10px; margin-top: 18px; color: var(--muted); font-size: 12px; }
   .volume input { flex: 1; accent-color: var(--accent); }
 
-  .tracks { display: flex; flex-direction: column; gap: 6px; max-height: 360px; overflow-y: auto; }
+  /* ===== Danh sách kênh (đã thu gọn) ===== */
+  .tracks { display: flex; flex-direction: column; gap: 4px; max-height: 360px; overflow-y: auto; }
   .tracks:empty { display: none; }
 
-  /* Mỗi kênh: khung tím nhạt */
   .trk {
     --h: 265;
-    border-radius: 10px; padding: 6px 10px 7px;
+    border-radius: 8px; padding: 4px 8px 5px;
     background: hsl(var(--h) 80% 95%);
     border: 1px solid hsl(var(--h) 45% 85%);
     color: #2a2a35;
   }
-  .trk-top { display: flex; align-items: center; gap: 8px; font-size: 13px; min-width: 0; }
-  .trk-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-  .trk-sub { font-size: 11px; flex: none; margin-left: auto; color: rgba(30,30,45,.55); }
-  .trk-bot { display: flex; align-items: center; gap: 10px; margin-top: 3px; }
-  .trk canvas {
-    display: block; width: 100%; height: 30px; margin-top: 5px; border-radius: 7px;
-    background: rgba(255,255,255,.8);
-  }
-  .trk input[type=range] { flex: 1; min-width: 0; accent-color: hsl(var(--h) 60% 62%); height: 18px; margin: 0; }
-  .trk .pct { width: 36px; text-align: right; font-size: 11px; color: rgba(30,30,45,.55); font-variant-numeric: tabular-nums; flex: none; }
-  .trk-drum { margin-top: 3px; font-size: 11px; color: rgba(30,30,45,.55); }
-
-  /* Chọn nhạc cụ cho từng track */
-  .trk-ins { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
-  .trk-ins select {
+  .trk-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .trk-name { font-weight: 600; font-size: 12px; flex: none; min-width: 46px; }
+  .trk-sub { display: none; }
+  .trk-drum { flex: 1; font-size: 11px; color: rgba(30,30,45,.55); }
+  .trk-top select {
     flex: 1; min-width: 0;
     appearance: none; -webkit-appearance: none;
-    padding: 5px 28px 5px 9px; font-weight: 600; font-size: 12px;
-    color: #2a2a35; border: 1px solid hsl(var(--h) 45% 80%); border-radius: 8px;
-    background: #fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23555' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 10px center / 12px;
+    padding: 2px 22px 2px 7px; font-weight: 600; font-size: 11px;
+    color: #2a2a35; border: 1px solid hsl(var(--h) 45% 80%); border-radius: 6px;
+    background: #fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23555' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 7px center / 10px;
   }
-  .trk-ins select.custom { color: hsl(var(--h) 55% 38%); border-color: hsl(var(--h) 55% 62%); }
-  button.mini { width: auto; height: 26px; padding: 0 11px; border-radius: 13px; font-size: 11px; flex: none; }
+  .trk-top select.custom { color: hsl(var(--h) 55% 38%); border-color: hsl(var(--h) 55% 62%); }
+  button.mini { width: auto; height: 22px; padding: 0 9px; border-radius: 11px; font-size: 11px; flex: none; }
   .trk button.mini { background: rgba(255,255,255,.9); color: #2a2a35; border: 1px solid hsl(var(--h) 45% 80%); }
   .trk button.mini:hover:not(:disabled) { background: #fff; }
+
+  .trk-bot { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
+  .trk canvas { flex: 1; min-width: 0; width: auto; height: 20px; margin: 0; border-radius: 5px; background: rgba(255,255,255,.8); display: block; }
+  .trk input[type=range] { flex: none; width: 84px; accent-color: hsl(var(--h) 60% 62%); height: 16px; margin: 0; }
+  .trk .pct { width: 32px; text-align: right; font-size: 11px; color: rgba(30,30,45,.55); font-variant-numeric: tabular-nums; flex: none; }
 
   .tone { display: flex; align-items: center; gap: 10px; margin-top: 14px; color: var(--muted); font-size: 12px; }
   .tone .lbl { flex: 1; }
@@ -391,11 +386,20 @@
       }, { threshold: 0 })
     : null;
 
+  // Cắt ngay mọi nốt đang ngân của một kênh (CC120 = All Sound Off)
+  function killChannelSound(ch) {
+    if (!synth) return;
+    synth.controllerChange(ch, 120, 0);
+    const r = rowByCh.get(ch);
+    if (r) r.active.clear();
+  }
+
   function setTrackVolume(ch, pct) {
     if (!synth) return;
     synth.lockController(ch, 11, false);
     synth.controllerChange(ch, 11, pct >= 100 ? 127 : Math.round(pct / 100 * 127));
     if (pct < 100) synth.lockController(ch, 11, true);
+    if (pct === 0) killChannelSound(ch);   // về 0 thì tắt tiếng ngay, không chờ nốt ngân hết
   }
 
   // ---------------------------------------------------------------
@@ -442,18 +446,20 @@
     });
   }
 
-  // Đặt nhạc cụ: mở khoá → đổi → khoá lại (các lệnh được gửi theo đúng thứ tự)
+  // Đặt nhạc cụ: mở khoá → đổi → khoá lại → cắt ngay nốt đang ngân của nhạc cụ cũ
   function setInstrument(ch, program) {
     if (!synth) return;
     synth.lockController(ch, -1, false);
     synth.programChange(ch, program);
     synth.lockController(ch, -1, true);
+    killChannelSound(ch);
   }
   // Trả về nhạc cụ của bài
   function releaseInstrument(ch, songProgram) {
     if (!synth) return;
     synth.lockController(ch, -1, false);
     if (songProgram >= 0) synth.programChange(ch, songProgram);
+    killChannelSound(ch);
   }
 
   // Nâng / hạ tone (transpose) cho cả bài, từng nửa cung; kênh trống (kênh 10 của mỗi port) không bị đổi
@@ -480,14 +486,15 @@
     const el = document.createElement("div");
     el.className = "trk";
     el.innerHTML =
-      '<div class="trk-top"><span class="trk-name"></span><span class="trk-sub"></span></div>' +
-      '<canvas></canvas>' +
-      '<div class="trk-bot"><input type="range" min="0" max="100" value="100"><span class="pct">100%</span></div>' +
+      '<div class="trk-top"><span class="trk-name"></span><span class="trk-sub"></span>' +
       (isDrum
-        ? '<div class="trk-drum">Kênh trống — không đổi nhạc cụ</div>'
-        : '<div class="trk-ins"><select aria-label="Nhạc cụ"></select><button type="button" class="mini" disabled>Gốc</button></div>');
+        ? '<span class="trk-drum">Trống — không đổi nhạc cụ</span>'
+        : '<select aria-label="Nhạc cụ"></select><button type="button" class="mini" disabled>Gốc</button>') +
+      '</div>' +
+      '<div class="trk-bot"><canvas></canvas><input type="range" min="0" max="100" value="100"><span class="pct">100%</span></div>';
     el.querySelector(".trk-name").textContent = title;
     el.querySelector(".trk-sub").textContent = sub;
+    el.querySelector(".trk-name").title = sub;   // tên track thật trong file: rê chuột / giữ ngón tay để xem
     const row = {
       ch, el, isDrum,
       canvas: el.querySelector("canvas"),
@@ -606,7 +613,7 @@
   // Cỡ canvas theo độ phân giải màn hình để nét trên iPhone
   function fitCanvas(r) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.max(120, r.canvas.clientWidth || 300), h = r.canvas.clientHeight || 56;
+    const w = Math.max(120, r.canvas.clientWidth || 300), h = r.canvas.clientHeight || 20;
     r.dpr = dpr;
     r.canvas.width = Math.round(w * dpr);
     r.canvas.height = Math.round(h * dpr);
